@@ -1,0 +1,474 @@
+<!doctype html> 
+<html lang="en"> 
+<head> 
+<meta charset="UTF-8" /> 
+<link rel="icon" type="image/svg+xml" href="/vite.svg" /> 
+<meta name="viewport" content="width=device-width, initial-scale=1.0" /> 
+<title>Offline Farming Assistant App</title> 
+<script type="module" crossorigin src="/assets/index-JIKcrJru.js"></script> 
+<link rel="stylesheet" crossorigin href="/assets/index-CovQeXzx.css"> 
+</head> 
+<body> 
+<div id="root"></div> 
+</body> 
+</html> 
+{ 
+} 
+"template": "bolt-vite-react-ts" 
+(function(){const 
+t=document.createElement("link").relList;if(t&&t.supports&&t.supports("modulepreloa
+ d"))return;for(const l of document.querySelectorAll('link[rel="modulepreload"]'))r(l);new 
+MutationObserver(l=>{for(const o of l)if(o.type==="childList")for(const i of 
+o.addedNodes)i.tagName==="LINK"&&i.rel==="modulepreload"&&r(i)}).observe(docum
+ ent,{childList:!0,subtree:!0});function n(l){const o={};return 
+l.integrity&&(o.integrity=l.integrity),l.referrerPolicy&&(o.referrerPolicy=l.referrerPolicy),l.
+ crossOrigin==="use
+credentials"?o.credentials="include":l.crossOrigin==="anonymous"?o.credentials="omi
+ t":o.credentials="same-origin",o}function r(l){if(l.ep)return;l.ep=!0;const 
+o=n(l);fetch(l.href,o)}})();var Bu={exports:{}},tl={},Qu={exports:{}},T={} 
+import React from 'react'; 
+import { ChatMessage as ChatMessageType } from '../types/farming'; 
+import { User, Bot, Volume2, VolumeX } from 'lucide-react'; 
+ 
+interface ChatMessageProps { 
+  message: ChatMessageType; 
+  onSpeak: (text: string) => void; 
+  onStopSpeaking: () => void; 
+  isSpeaking: boolean; 
+} 
+ 
+export const ChatMessage: React.FC<ChatMessageProps> = ({ 
+  message, 
+  onSpeak, 
+  onStopSpeaking, 
+  isSpeaking 
+}) => { 
+  const isAssistant = message.type === 'assistant'; 
+   
+  return ( 
+    <div className={`flex gap-3 ${isAssistant ? 'justify-start' : 'justify-end'} mb-4`}> 
+      {isAssistant && ( 
+        <div className="flex-shrink-0 w-8 h-8 bg-green-500 rounded-full flex items-center 
+justify-center"> 
+          <Bot size={16} className="text-white" /> 
+        </div> 
+      )} 
+       
+      <div className={`max-w-[80%] rounded-2xl px-4 py-3 ${ 
+        isAssistant  
+          ? 'bg-white border border-gray-200 text-gray-800'  
+          : 'bg-green-500 text-white' 
+      }`}> 
+        <p className="text-sm leading-relaxed whitespace-pre
+wrap">{message.content}</p> 
+         
+        {isAssistant && ( 
+          <div className="flex items-center justify-between mt-3 pt-2 border-t border-gray
+100"> 
+            <span className="text-xs text-gray-500"> 
+              {message.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} 
+            </span> 
+            <button 
+              onClick={() => isSpeaking ? onStopSpeaking() : onSpeak(message.content)} 
+              className="ml-3 p-1.5 text-gray-400 hover:text-green-500 hover:bg-green-50 
+rounded-lg transition-colors" 
+              title={isSpeaking ? 'Stop speaking' : 'Read aloud'} 
+            > 
+              {isSpeaking ? <VolumeX size={14} /> : <Volume2 size={14} />} 
+            </button> 
+          </div> 
+        )} 
+      </div> 
+       
+      {!isAssistant && ( 
+        <div className="flex-shrink-0 w-8 h-8 bg-blue-500 rounded-full flex items-center 
+justify-center"> 
+          <User size={16} className="text-white" /> 
+        </div> 
+)} 
+</div> 
+); 
+}; 
+import React from 'react'; 
+import { Wheat, Droplets, Bug, Leaf, Thermometer, Sprout } from 'lucide-react'; 
+interface QuickTopicsProps { 
+onTopicSelect: (topic: string) => void; 
+} 
+const topics = [ 
+{ icon: Wheat, label: 'Crop Cultivation', query: 'How to grow crops' }, 
+{ icon: Droplets, label: 'Irrigation', query: 'When to water crops' }, 
+{ icon: Bug, label: 'Pest Control', query: 'How to control pests' }, 
+{ icon: Leaf, label: 'Soil Health', query: 'How to improve soil' }, 
+{ icon: Thermometer, label: 'Weather Tips', query: 'Weather farming advice' }, 
+{ icon: Sprout, label: 'Organic Farming', query: 'How to start organic farming' } 
+]; 
+import React from 'react'; 
+import { Mic, MicOff, Loader2 } from 'lucide-react'; 
+interface VoiceButtonProps { 
+isListening: boolean; 
+isSupported: boolean; 
+onStartListening: () => void; 
+onStopListening: () => void; 
+} 
+ 
+export const VoiceButton: React.FC<VoiceButtonProps> = ({ 
+  isListening, 
+  isSupported, 
+  onStartListening, 
+  onStopListening 
+}) => { 
+  if (!isSupported) return null; 
+ 
+  return ( 
+    <button 
+      onClick={isListening ? onStopListening : onStartListening} 
+      className={`p-2.5 rounded-full transition-colors ${ 
+        isListening  
+          ? 'bg-red-500 hover:bg-red-600 text-white'  
+          : 'bg-green-100 hover:bg-green-200 text-green-600' 
+      }`} 
+      title={isListening ? 'Stop listening' : 'Start voice input'} 
+    > 
+      {isListening ? ( 
+        <Loader2 size={18} className="animate-spin" /> 
+      ) : ( 
+        <Mic size={18} /> 
+      )} 
+    </button> 
+  ); 
+}; 
+import { useCallback, useRef, useState } from 'react'; 
+ 
+export const useSpeech = () => { 
+  const [isSpeaking, setIsSpeaking] = useState(false); 
+  const [isListening, setIsListening] = useState(false); 
+  const speechSynthesisRef = useRef<SpeechSynthesis | null>(null); 
+  const recognitionRef = useRef<SpeechRecognition | null>(null); 
+ 
+  const speak = useCallback((text: string) => { 
+    if ('speechSynthesis' in window) { 
+      // Cancel any ongoing speech 
+      window.speechSynthesis.cancel(); 
+       
+      const utterance = new SpeechSynthesisUtterance(text); 
+      utterance.rate = 0.9; 
+      utterance.pitch = 1; 
+      utterance.volume = 1; 
+       
+      utterance.onstart = () => setIsSpeaking(true); 
+      utterance.onend = () => setIsSpeaking(false); 
+      utterance.onerror = () => setIsSpeaking(false); 
+       
+      window.speechSynthesis.speak(utterance); 
+      speechSynthesisRef.current = window.speechSynthesis; 
+    } 
+  }, []); 
+ 
+  const stopSpeaking = useCallback(() => { 
+    if (speechSynthesisRef.current) { 
+      speechSynthesisRef.current.cancel(); 
+      setIsSpeaking(false); 
+    } 
+  }, []); 
+ 
+  const startListening = useCallback((onResult: (transcript: string) => void) => { 
+    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) { 
+      const SpeechRecognition = (window as any).webkitSpeechRecognition || (window as 
+any).SpeechRecognition; 
+      const recognition = new SpeechRecognition(); 
+       
+      recognition.continuous = false; 
+      recognition.interimResults = false; 
+      recognition.lang = 'en-US'; 
+       
+      recognition.onstart = () => setIsListening(true); 
+      recognition.onend = () => setIsListening(false); 
+      recognition.onerror = () => setIsListening(false); 
+       
+      recognition.onresult = (event: any) => { 
+        const transcript = event.results[0][0].transcript; 
+        onResult(transcript); 
+        setIsListening(false); 
+      }; 
+       
+      recognition.start(); 
+      recognitionRef.current = recognition; 
+    } 
+}, []); 
+const stopListening = useCallback(() => { 
+if (recognitionRef.current) { 
+recognitionRef.current.stop(); 
+setIsListening(false); 
+} 
+}, []); 
+return { 
+speak, 
+stopSpeaking, 
+isSpeaking, 
+startListening, 
+stopListening, 
+isListening, 
+isSupported: 'speechSynthesis' in window, 
+isRecognitionSupported: 'webkitSpeechRecognition' in window || 
+'SpeechRecognition' in window 
+}; 
+}; 
+import React, { useState, useRef, useEffect } from 'react'; 
+import { Send, Leaf } from 'lucide-react'; 
+import { ChatMessage } from './components/ChatMessage'; 
+import { QuickTopics } from './components/QuickTopics'; 
+import { VoiceButton } from './components/VoiceButton'; 
+import { useSpeech } from './hooks/useSpeech'; 
+import { searchFarmingKnowledge } from './data/farmingKnowledge'; 
+import { ChatMessage as ChatMessageType } from './types/farming'; 
+function App() { 
+const [messages, setMessages] = useState<ChatMessageType[]>([ 
+{ 
+id: '1', 
+type: 'assistant', 
+content: 'Welcome to your Farming Assistant!    
+Ask me anything about crops, soil, 
+weather, pests, or farming techniques. I\'m here to help you grow better!', 
+timestamp: new Date() 
+} 
+]); 
+const [inputValue, setInputValue] = useState(''); 
+const [isLoading, setIsLoading] = useState(false); 
+const messagesEndRef = useRef<HTMLDivElement>(null); 
+const {  
+speak,  
+stopSpeaking,  
+isSpeaking,  
+startListening,  
+stopListening,  
+isListening, 
+isRecognitionSupported  
+} = useSpeech(); 
+const scrollToBottom = () => { 
+messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' }); 
+}; 
+useEffect(() => { 
+scrollToBottom(); 
+}, [messages]); 
+const handleSubmit = async (e: React.FormEvent) => { 
+e.preventDefault(); 
+if (!inputValue.trim() || isLoading) return; 
+const userMessage: ChatMessageType = { 
+id: Date.now().toString(), 
+type: 'user', 
+content: inputValue.trim(), 
+timestamp: new Date() 
+}; 
+setMessages(prev => [...prev, userMessage]); 
+setInputValue(''); 
+setIsLoading(true); 
+// Simulate thinking time for better UX 
+await new Promise(resolve => setTimeout(resolve, 500)); 
+const results = searchFarmingKnowledge(inputValue.trim()); 
+let response = ''; 
+if (results.length > 0) { 
+      const bestMatch = results[0]; 
+      response = bestMatch.answer; 
+       
+      if (results.length > 1) { 
+        response += '\n\nRelated topics you might also be interested in:'; 
+        results.slice(1, 3).forEach((topic, index) => { 
+          response += `\n${index + 1}. ${topic.question}`; 
+        }); 
+      } 
+    } else { 
+      response = 'I don\'t have specific information about that topic in my farming 
+knowledge base. However, I recommend consulting with local agricultural extension 
+services or farming experts for specialized advice. Is there anything else about general 
+farming, crops, soil, weather, or pest management I can help you with?'; 
+    } 
+ 
+    const assistantMessage: ChatMessageType = { 
+      id: (Date.now() + 1).toString(), 
+      type: 'assistant', 
+      content: response, 
+      timestamp: new Date() 
+    }; 
+ 
+    setMessages(prev => [...prev, assistantMessage]); 
+    setIsLoading(false); 
+  }; 
+ 
+  const handleVoiceResult = (transcript: string) => { 
+    setInputValue(transcript); 
+  }; 
+ 
+  const handleTopicSelect = (topic: string) => { 
+    setInputValue(topic); 
+  }; 
+ 
+  return ( 
+    <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50"> 
+      {/* Header */} 
+      <div className="bg-white border-b border-gray-200 shadow-sm"> 
+        <div className="max-w-4xl mx-auto px-4 py-4"> 
+          <div className="flex items-center gap-3"> 
+            <div className="w-10 h-10 bg-green-500 rounded-full flex items-center justify
+center"> 
+              <Leaf className="text-white" size={24} /> 
+            </div> 
+            <div> 
+              <h1 className="text-xl font-bold text-gray-900">Farming Assistant</h1> 
+              <p className="text-sm text-gray-600">Your offline agricultural companion</p> 
+            </div> 
+          </div> 
+        </div> 
+      </div> 
+ 
+      {/* Main Content */} 
+      <div className="max-w-4xl mx-auto px-4 py-6"> 
+        <div className="bg-white rounded-2xl shadow-lg min-h-[600px] flex flex-col"> 
+           
+          {/* Chat Messages */} 
+          <div className="flex-1 p-6 overflow-y-auto max-h-[500px]"> 
+            {messages.length === 1 && ( 
+              <QuickTopics onTopicSelect={handleTopicSelect} /> 
+            )} 
+             
+            {messages.map((message) => ( 
+              <ChatMessage 
+                key={message.id} 
+                message={message} 
+                onSpeak={speak} 
+                onStopSpeaking={stopSpeaking} 
+                isSpeaking={isSpeaking} 
+              /> 
+            ))} 
+             
+            {isLoading && ( 
+              <div className="flex gap-3 justify-start mb-4"> 
+                <div className="w-8 h-8 bg-green-500 rounded-full flex items-center justify
+center"> 
+                  <Leaf size={16} className="text-white" /> 
+                </div> 
+                <div className="bg-gray-100 rounded-2xl px-4 py-3"> 
+                  <div className="flex gap-1"> 
+                    <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div> 
+                    <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ 
+animationDelay: '0.1s' }}></div> 
+                    <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ 
+animationDelay: '0.2s' }}></div> 
+                  </div> 
+                </div> 
+              </div> 
+            )} 
+             
+            <div ref={messagesEndRef} /> 
+          </div> 
+ 
+          {/* Input Form */} 
+          <div className="border-t border-gray-200 p-4"> 
+            {isListening && ( 
+              <div className="mb-3 px-3 py-2 bg-red-50 border border-red-200 rounded-lg 
+text-sm text-red-700"> 
+                    Listening... Speak your question about farming 
+              </div> 
+            )} 
+             
+            <form onSubmit={handleSubmit} className="flex gap-2"> 
+              <div className="flex-1 relative"> 
+                <input 
+                  type="text" 
+                  value={inputValue} 
+                  onChange={(e) => setInputValue(e.target.value)} 
+                  placeholder="Ask about crops, soil, weather, pests, or farming techniques..." 
+                  className="w-full px-4 py-3 pr-12 border border-gray-300 rounded-full 
+focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent" 
+                  disabled={isLoading} 
+                /> 
+                <div className="absolute right-3 top-1/2 transform -translate-y-1/2"> 
+                  <VoiceButton 
+                    isListening={isListening} 
+                    isSupported={isRecognitionSupported} 
+                    onStartListening={() => startListening(handleVoiceResult)} 
+                    onStopListening={stopListening} 
+                  /> 
+                </div> 
+              </div> 
+              <button 
+                type="submit" 
+                disabled={!inputValue.trim() || isLoading} 
+                className="px-6 py-3 bg-green-500 hover:bg-green-600 disabled:bg-gray-300 
+disabled:cursor-not-allowed text-white rounded-full transition-colors flex items-center 
+gap-2" 
+              > 
+                <Send size={18} /> 
+                <span className="hidden sm:inline">Send</span> 
+              </button> 
+            </form> 
+             
+            <p className="text-xs text-gray-500 mt-2 text-center"> 
+              Offline farming assistant • Voice input {isRecognitionSupported ? 'available' : 'not 
+supported'} 
+            </p> 
+          </div> 
+        </div> 
+      </div> 
+    </div> 
+); 
+} 
+export default App; 
+import { StrictMode } from 'react'; 
+import { createRoot } from 'react-dom/client'; 
+import App from './App.tsx'; 
+import './index.css'; 
+createRoot(document.getElementById('root')!).render( 
+<StrictMode> 
+<App /> 
+</StrictMode> 
+); 
+import js from '@eslint/js'; 
+import globals from 'globals'; 
+import reactHooks from 'eslint-plugin-react-hooks'; 
+import reactRefresh from 'eslint-plugin-react-refresh'; 
+import tseslint from 'typescript-eslint'; 
+export default tseslint.config( 
+{ ignores: ['dist'] }, 
+{ 
+extends: [js.configs.recommended, ...tseslint.configs.recommended], 
+f
+ iles: ['**/*.{ts,tsx}'], 
+languageOptions: { 
+ecmaVersion: 2020, 
+globals: globals.browser, 
+    }, 
+    plugins: { 
+      'react-hooks': reactHooks, 
+      'react-refresh': reactRefresh, 
+    }, 
+    rules: { 
+      ...reactHooks.configs.recommended.rules, 
+      'react-refresh/only-export-components': [ 
+        'warn', 
+        { allowConstantExport: true }, 
+      ], 
+    }, 
+  } 
+); 
+<!doctype html> 
+<html lang="en"> 
+  <head> 
+    <meta charset="UTF-8" /> 
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" /> 
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /> 
+    <title>Offline Farming Assistant App</title> 
+  </head> 
+  <body> 
+    <div id="root"></div> 
+    <script type="module" src="/src/main.tsx"></script> 
+  </body> 
+</html> 
+import { defineConfig } from 'vite'; 
+import react from '@vitejs/plugin-react'; 
+// https://vitejs.dev/config/ 
+export default defineConfig({ 
+plugins: [react()], 
+optimizeDeps: { 
+exclude: ['lucide-react'], 
+}, 
+}); 
